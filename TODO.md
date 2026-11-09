@@ -1,4 +1,4 @@
-NEW Task: Lyapunov exponents
+DONE Task: Lyapunov exponents
 ---
 This repository computes biffurcation diagrams ond some periodic orbits for a DDE (Delay Differential Equation) defined as in setup.h file. 
 The run files are in ./scripts directory, there are also other directories that define the runs. 

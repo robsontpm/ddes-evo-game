@@ -49,3 +49,4 @@ AGENT_TMP/*
 *.exe
 *.out
 *.app
+run-tasks/lyapunov-smoke-tasks.sh

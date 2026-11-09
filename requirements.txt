@@ -1,0 +1,8 @@
+# python requirements for lyapunov.py (install: python3 -m pip install -r requirements.txt)
+# NOTE: jitcdde compiles C code on the fly: a C compiler and the python headers
+# (e.g. Ubuntu package python3-dev) are needed as well.
+jitcdde>=1.8
+symengine>=0.11
+numpy>=1.24
+sympy>=1.12      # used by jitcdde_lyap to simplify the tangent equations
+setuptools       # used by jitcxde_common to compile the C code (python >= 3.12)
