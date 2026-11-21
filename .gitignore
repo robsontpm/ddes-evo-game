@@ -10,6 +10,10 @@ proof-output/*/
 AGENT_TMP
 AGENT_TMP/
 AGENT_TMP/*
+venv
+venv/*
+__pycache__
+__pycache__/*
 
 # eclipse project
 .cproject

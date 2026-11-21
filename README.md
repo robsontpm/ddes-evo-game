@@ -39,15 +39,19 @@ Can be used to aggregate the data into a single image.
 
 ### Output:
 
-All aoutput will be stored inside ``./bin`` directory. 
-### Lyapunov exponents (Python + JiTCDDE)
+All output will be stored inside ``./bin`` directory. 
+
+
+### Lyapunov exponents (Python + JiTCDDE), requested by reviewers
 
 The Lyapunov exponents along the bifurcation diagrams (the same configurations and γ ranges as in
 ``run-tasks/biffdiag-tasks.sh``) are computed by ``lyapunov.py`` with the
 [JiTCDDE](https://github.com/neurophysik/jitcdde) library, and plotted with gnuplot.
 
 Requirements: python3 (>= 3.9), a C compiler and the python headers (e.g. ``python3-dev``), and
-``python3 -m pip install -r requirements.txt`` (preferably in a virtual environment).
+``python3 -m pip install -r requirements.txt`` (preferably in a virtual environment: ``sudo apt-get install virtualenv``,
+then in the main directory ``virtualenv venv`` then ``source venv/bin/activate`` then proceed to installing requirements
+and running the scripts; your terminal should say ``(venv)`` before the prompt (``(venv) user@computer: ``).
 
 Running (all from ``scripts/``):
 
@@ -81,3 +85,10 @@ Notes on the method (see also ``python3 lyapunov.py --help``):
 - the error ``err_i`` is the standard error of block averages; a periodic orbit should give
   λ_1 ≈ 0 (within the error), a chaotic attractor λ_1 > 0 and λ_2 ≈ 0,
 - list options in braces must be quoted in bash, e.g. ``"--lyap-gammas={2,15,30}"``.
+
+# LLM usage declaration
+
+Lyapunov exponents computation file ``lyapunov.py`` was created with the help of Claude Opus 5.5.
+Then the quality of this script was assessed by the authors to be correct. Authors take responsibility
+of the output from this script and it's critical evaluation. All other program files (the C++ programs)
+were created by hand by the authors. 

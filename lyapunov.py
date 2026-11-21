@@ -87,6 +87,7 @@ def parse_vector(s):
 
 
 def build_parser():
+    """HUMAN CHECKED: everything is ok."""
     P = argparse.ArgumentParser(
         description="Lyapunov exponents of the evolutionary game DDE (setup.h) vs. the delay gamma.",
         epilog="Use --config=path/to/file.conf to load options from a run config "
@@ -154,6 +155,7 @@ def parse_args(argv):
 # ----------------------------------------------------------------------------------------
 
 def x_is_trivial(args):
+    # this checks if the predator component is affecting the equations.
     return args.p == 0.0 and args.b_p == 0.0 and args.d_p == 0.0
 
 
@@ -191,7 +193,9 @@ def build_rhs(args, with_x=True):
 def biffdiag_transient(args, gamma):
     """Transient length (original time) used by biffdiag for this gamma.
     biffdiag computes Ssteps once (from the config --gamma and --solver-p) and then uses
-    the step h = gamma / int(10 gamma) inside the loop over gammas."""
+    the step h = gamma / int(10 gamma) inside the loop over gammas.
+    HUMAN CHECKED: this is the same as in def. of biffdiag.
+    """
     if args.lyap_S is not None:
         return abs(args.lyap_S)
     if args.S is not None:
@@ -202,6 +206,7 @@ def biffdiag_transient(args, gamma):
 
 
 def gamma_grid(args):
+    """HUMAN CHECKED: this is the same as in def. of biffdiag."""
     if args.lyap_gammas:
         return list(args.lyap_gammas)
     # integer indexing, to avoid accumulation of rounding errors; end is exclusive like biffdiag
@@ -210,8 +215,10 @@ def gamma_grid(args):
 
 
 class LyapunovComputer:
+    """HUMAN CHECKED: this is the same as in def. of biffdiag."""
     def __init__(self, args):
         self.args = args
+        # this checks if the predator component is affecting the equations.
         self.with_x = args.lyap_full_system or not x_is_trivial(args)
         self.dim = 3 if self.with_x else 2
         self.k = args.lyap_n
@@ -220,14 +227,18 @@ class LyapunovComputer:
             warnings.simplefilter("ignore")
             # NOTE: do NOT pass delays=[...] explicitly: if the numbers do not match the
             # symbolic delays in f *exactly*, the tangent equations silently become 0.
+            # it seems this is some kind of a problem with jitcdde code Claude found.
             self.DDE = jitcdde_lyap(f, n_lyap=self.k, control_pars=[G], max_delay=1.0, verbose=False)
             from jitcxde_common import DEFAULT_COMPILE_ARGS
+            # discard compile warinings with -w.
             self.DDE.compile_C(verbose=False, extra_compile_args=DEFAULT_COMPILE_ARGS + ["-w"])
         self.rng = np.random.default_rng(args.lyap_seed)
 
     def _set_initial_function(self):
         """constant (or linear) initial function on [-1, 0] in the rescaled time, with random
-        (seeded) initial separation functions."""
+        (seeded) initial separation functions.
+        """
+        # k is the number of exponents to compute.
         a, dim, k = self.args, self.dim, self.k
         n = dim * (k + 1)
         ivp = np.array(a.ivp[:dim], dtype=float)
@@ -282,6 +293,7 @@ class LyapunovComputer:
 
 
 def main(argv):
+    """HUMAN CHECKED: this is standard loop and output to a separate file with the comments like in the other scripts."""
     if any(h in argv for h in ("-h", "--help")):
         build_parser().print_help()
         return 0
@@ -296,7 +308,7 @@ def main(argv):
 
     t_start = time.time()
     comp = LyapunovComputer(args)
-    k = comp.k
+    k = comp.k   # number of exponents to compute
     cols = ["gamma:1", "status:2"] + ["lambda_%d:%d" % (i + 1, 3 + i) for i in range(k)] \
         + ["err_%d:%d" % (i + 1, 3 + k + i) for i in range(k)] \
         + ["q_d:%d" % (3 + 2 * k), "n:%d" % (4 + 2 * k), "x:%d" % (5 + 2 * k)]
@@ -310,6 +322,7 @@ def main(argv):
         of.write("# status=0 means that the integration failed (values are nan)\n")
         of.write("# " + " ".join(cols) + "\n")
         of.flush()
+        # do different gammas in the grid, for a plot.
         for g in gamma_grid(args):
             t0 = time.time()
             try:
@@ -329,5 +342,6 @@ def main(argv):
     return 0
 
 
+# HUMAN CHECKED: this is standard, nothing strange here.
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
