@@ -86,6 +86,33 @@ Notes on the method (see also ``python3 lyapunov.py --help``):
   λ_1 ≈ 0 (within the error), a chaotic attractor λ_1 > 0 and λ_2 ≈ 0,
 - list options in braces must be quoted in bash, e.g. ``"--lyap-gammas={2,15,30}"``.
 
+#### Lyapunov exponents with several seeds (``lyapunov_multiseed.py``)
+
+The exponents depend slightly on the random initial separation functions (and, in chaotic regimes,
+on the trajectory, which the separation functions influence through the adaptive step size).
+``lyapunov_multiseed.py`` (same options as ``lyapunov.py``, plus ``--lyap-seeds`` (default 8),
+``--lyap-z`` (default 3) and ``--lyap-zero-tol`` (default 1e-4)) repeats the computation for every γ
+with different seeds and draws conclusions from the statistics over the runs: the sign of λ_1 and λ_2
+is decided from ``mean ± z·se``; ``agree_1 = 0`` marks γ where single runs would contradict the
+conclusion. See ``python3 lyapunov_multiseed.py --help`` and its documentation.
+
+Running (all from ``scripts/``; it takes ~8 times longer than the normal run, about 3 hours on 16 cores):
+
+- ``bash ../run-tasks/make-lyapunov-multiseed-tasks.sh`` - generates ``run-tasks/lyapunov-multiseed-tasks.sh``
+  (the same γ grid and transients as ``lyapunov-tasks.sh``; ``SEEDS=16``, ``STEP``, ``CHUNK``, ``EXTRA`` as above).
+- ``bash run-lyapunov-multiseed.sh`` - computes everything (``NPROC``, ``PYTHON``, ``FILTER`` as above;
+  finished tasks are skipped, so an interrupted run can be restarted, ``FORCE=1`` recomputes).
+  Results: ``bin/<wd>/<case>_a_<range>--lyap-multiseed.dat`` (statistics) and ``--lyap-seeds.dat``
+  (every single run), logs in ``bin/lyap-multiseed-logs``. These names do not interfere with the
+  normal run (``collect-lyapunov.sh`` only reads ``*lyap.dat``).
+- ``bash collect-lyapunov-multiseed.sh`` - writes to a separate folder ``bin/<wd>/all-lyap-multiseed-<case>/``:
+  the merged data ``all-<case>-lyap-multiseed.dat`` and ``all-<case>-lyap-seeds.dat``, a summary
+  ``all-<case>-lyap-multiseed-summary.txt`` (γ intervals by conclusion, γ with disagreeing runs) and the plots
+  ``all-<case>-lyap-multiseed.png`` (means), ``-zoom.png``, ``-lambda1.png`` (single runs, mean ± z·se,
+  disagreements marked) and ``-spread.png`` (standard deviation over the seeds).
+  The style is shared with the normal plots (``gnuplot/lyap-style.gp``, ``gnuplot/lyap-<case>.gp``);
+  what is plotted is in ``gnuplot/lyap-multiseed-plot.gp``.
+
 # LLM usage declaration
 
 Lyapunov exponents computation file ``lyapunov.py`` was created with the help of Claude Opus 5.5.
